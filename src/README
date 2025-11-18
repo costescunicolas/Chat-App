@@ -1,0 +1,191 @@
+	Pentru aceasta tema, a trebuit sa implementam un client HTTP ce comunica cu un server care expune
+un REST API ce simuleaza o biblioteca online. Clientul accepta comenzi de la tastatura si trimite cereri
+HTTP catre server, iar serverul trimite raspunsuri HTTP clientului in functie de cerere.
+	A trebuit sa cream cereri de tip GET, POST, PUT si DELETE. Pentru a crea aceste cereri, 
+a fost nevoie sa cream un string ce continea informatii legate de cerere, precum metoda folosita, 
+calea, versiunea protocolului, host-ul, headere in functie de ce informatii asteptam de la server si 
+cookie dupa caz. Pentru cererile POST si PUT, a trebuit sa avem atasate si date in format JSON pe care
+le trimiteam la server.
+
+	Clientul trimite cereri HTTP in functie de comenzile date in terminal:
+	
+	login_admin:
+
+	- Permite autentificarea unui administrator.
+	- Solicită un username și o password.
+	- Verifică dacă credențialele sunt corecte și stabilește un cookie de sesiune pentru admin.
+	
+	add_user:
+
+	- Adaugă un utilizator nou.
+	- Necesită autentificare ca administrator (admin_cookie).
+	- Solicită un username și o password pentru noul utilizator.
+	
+	get_users:
+
+	- Listează toți utilizatorii existenți.
+	- Necesită autentificare ca administrator (admin_cookie).
+	
+	delete_user:
+
+	- Șterge un utilizator specificat prin username.
+	- Necesită autentificare ca administrator (admin_cookie).
+	
+	logout_admin:
+
+	- Deloghează administratorul curent.
+	- Resetează admin_cookie și auth_token.
+	
+	login:
+
+	- Permite autentificarea unui utilizator obișnuit.
+	- Solicită un admin_username, username și password.
+	- Stabilește un cookie de sesiune pentru utilizator (user_cookie).
+
+	get_access:
+
+	- Obține un token JWT pentru acces la resurse protejate.
+	- Necesită autentificare (user_cookie sau admin_cookie).
+	
+	get_movies:
+
+	- Listează toate filmele disponibile.
+	- Necesită autentificare și un token JWT (auth_token).
+	
+	get_movie:
+
+	- Afișează detalii despre un film specificat prin id.
+	- Necesită autentificare și un token JWT (auth_token).
+	
+	add_movie:
+
+	- Adaugă un film nou.
+	- Solicită detalii precum title, year, description și rating.
+	- Necesită autentificare și un token JWT (auth_token).
+	
+	delete_movie:
+
+	- Șterge un film specificat prin id.
+	- Necesită autentificare și un token JWT (auth_token).
+	
+	update_movie:
+
+	- Actualizează detaliile unui film specificat prin id.
+	- Solicită detalii noi precum title, year, description și rating.
+	- Necesită autentificare și un token JWT (auth_token).
+	
+	logout:
+
+	- Deloghează utilizatorul curent.
+	- Resetează user_cookie și auth_token.
+	
+	get_collections:
+
+	- Listează toate colecțiile disponibile.
+	- Necesită autentificare și un token JWT (auth_token).
+	
+	add_movie_to_collection:
+
+	- Adaugă un film într-o colecție specificată prin collection_id.
+	- Necesită autentificare și un token JWT (auth_token).
+	
+	add_collection:
+
+	- Creează o colecție nouă.
+	- Solicită un title și opțional filme de adăugat.
+	- Necesită autentificare și un token JWT (auth_token).
+	
+	get_collection:
+
+	- Afișează detalii despre o colecție specificată prin id.
+	- Necesită autentificare și un token JWT (auth_token).
+	 
+	delete_collection:
+
+	- Șterge o colecție specificată prin id.
+	- Necesită autentificare și un token JWT (auth_token).
+	
+	delete_movie_from_collection:
+
+	- Șterge un film dintr-o colecție specificată prin collection_id și movie_id.
+	- Necesită autentificare și un token JWT (auth_token).
+	
+	exit:
+
+	- Închide aplicația și eliberează resursele alocate.
+	
+	Erorile tratate in aceasta implementare sunt: 
+	
+	1. Verificarea autentificării ca administrator
+	Când apare: Dacă utilizatorul încearcă să execute comanda add_user fără să fie autentificat ca administrator.
+	Motiv: Comanda add_user necesită un admin_cookie valid pentru a demonstra că utilizatorul are drepturi de administrator.
+	Rezolvare: Utilizatorul trebuie să se autentifice folosind comanda login_admin.
+	
+	2. Validarea numelui de utilizator (username)
+	Când apare: Dacă utilizatorul introduce un username care conține spații.
+	Motiv: Numele de utilizator nu trebuie să conțină spații, deoarece acestea pot cauza probleme în procesarea cererilor HTTP sau în validarea pe server.
+	Rezolvare: Utilizatorul trebuie să introducă un username fără spații.
+	
+	3. Validarea parolei (password)
+	Când apare: Dacă utilizatorul introduce o parolă care conține spații.
+	Motiv: Parolele cu spații pot cauza probleme în procesarea cererilor HTTP sau în validarea pe server.
+	Rezolvare: Utilizatorul trebuie să introducă o parolă fără spații.
+	
+	 4. Cod de status HTTP invalid
+	Când apare: Dacă serverul returnează un cod de status HTTP care indică o eroare (de exemplu, 400 Bad Request, 403 Forbidden, 500 Internal Server Error).
+	Motiv: Codurile de status HTTP din afara intervalului 200-299 indică faptul că cererea nu a fost procesată cu succes.
+	Rezolvare: Utilizatorul trebuie să verifice dacă cererea este corectă (de exemplu, datele introduse sunt valide) sau dacă serverul este funcțional.
+	
+	5. Eroare de conectare la server
+	Când apare: Dacă conexiunea la server nu poate fi stabilită.
+	Motiv: Pot exista mai multe cauze, cum ar fi:
+	Serverul nu este disponibil.
+	Adresa IP sau portul serverului sunt incorecte.
+	Probleme de rețea.
+	Rezolvare: Verificați conexiunea la internet și asigurați-vă că serverul este activ și configurat corect.
+	
+	6. ID invalid
+	Când apare: Dacă utilizatorul introduce un ID negativ pentru un film, utilizator sau colecție sau un sir ce nu este un numar.
+	Motiv: ID-urile trebuie să fie valori pozitive, deoarece reprezintă identificatori unici în baza de date.
+	Rezolvare: Utilizatorul trebuie să introducă un ID valid (pozitiv).
+	
+	7. Număr de filme invalid
+	Când apare: Dacă utilizatorul introduce un număr negativ de filme pentru o colecție sau un sir ce nu este un numar.
+	Motiv: Numărul de filme trebuie să fie o valoare pozitivă sau zero.
+	Rezolvare: Utilizatorul trebuie să introducă un număr valid de filme.
+	
+	8. Eroare de autentificare
+	Când apare: Dacă utilizatorul introduce credențiale incorecte pentru autentificare ca administrator.
+	Motiv: Numele de utilizator sau parola nu corespund cu cele stocate în good_credentials.
+	Rezolvare: Utilizatorul trebuie să introducă credențiale corecte.
+	
+	9. Comandă necunoscută
+	Când apare: Dacă utilizatorul introduce o comandă care nu este recunoscută de aplicație.
+	Motiv: Comanda nu este implementată în cod.
+	Rezolvare: Utilizatorul trebuie să introducă o comandă validă, cum ar fi login_admin, add_user, etc.
+	
+	10. Token JWT lipsă
+	Când apare: Dacă utilizatorul încearcă să acceseze resurse protejate fără un token JWT valid.
+	Motiv: Tokenul JWT este necesar pentru a demonstra că utilizatorul are acces la resursele respective.
+	Rezolvare: Utilizatorul trebuie să obțină un token JWT folosind comanda get_access.
+	
+	11. Utilizator deja logat
+	Când apare: Dacă utilizatorul încearcă să se autentifice din nou fără să se delogheze mai întâi.
+	Motiv: Un utilizator este deja logat, iar aplicația nu permite autentificarea multiplă.
+	Rezolvare: Utilizatorul trebuie să se delogheze folosind comanda logout înainte de a se autentifica din nou.
+	
+	12. Administrator deja logat
+	Când apare: Dacă un administrator încearcă să se autentifice din nou fără să se delogheze mai întâi.
+	Motiv: Un administrator este deja logat, iar aplicația nu permite autentificarea multiplă.
+	Rezolvare: Administratorul trebuie să se delogheze folosind comanda logout_admin înainte de a se autentifica din nou.
+	
+	13. An invalid
+	Când apare: Dacă utilizatorul introduce un an negativ pentru un film sau un sir ce nu este un numar.
+	Motiv: Anul trebuie să fie o valoare pozitivă.
+	Rezolvare: Utilizatorul trebuie să introducă un an valid.
+	
+	14. Rating invalid
+	Când apare: Dacă utilizatorul introduce un rating negativ sau mai mare decât 9.9 pentru un film sau un sir ce nu este nu numar real.
+	Motiv: Ratingul trebuie să fie în intervalul [0, 9.9].
+	Rezolvare: Utilizatorul trebuie să introducă un rating valid.
+
